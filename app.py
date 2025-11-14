@@ -4,6 +4,10 @@ from routes.login import auth_bp
 from routes.s3_preassign import s3_presign_bp
 from routes.latestupdates import latestupdates_bp
 from flask_cors import CORS
+from routes.footer_settings import footer_bp
+from routes.book import book_bp
+
+
 
 from dotenv import load_dotenv
 
@@ -40,9 +44,11 @@ app.register_blueprint(study_pdfs_bp, url_prefix="/study-pdfs")
 app.register_blueprint(pyq_bp, url_prefix="/pyq")
 app.register_blueprint(dmq_bp, url_prefix="/dmq")
 app.register_blueprint(course_bp, url_prefix="/course")
+app.register_blueprint(book_bp, url_prefix="/books")
 app.register_blueprint(horizontal_banner_bp, url_prefix="/horizontal-banner")
 
 app.register_blueprint(topscroll_bp, url_prefix='/topscroll')
+app.register_blueprint(footer_bp, url_prefix="/api/footer")
 
 # Register Blueprint directly
 app.register_blueprint(auth_bp, url_prefix='/auth')
