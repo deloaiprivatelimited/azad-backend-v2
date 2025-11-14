@@ -1,59 +1,51 @@
 from flask import Blueprint, request, jsonify
-from mongoengine import Document, StringField
+from mongoengine import Document, StringField, DateTimeField
 from datetime import datetime
 
+# Define blueprint
 footer_bp = Blueprint("footer_settings", __name__)
 
+# Define model
 class FooterSettings(Document):
     meta = {"collection": "footer_settings"}
-
     facebook = StringField()
     instagram = StringField()
-    twitter = StringField()
-    linkedin = StringField()
+    telegram = StringField()
     youtube = StringField()
-    updated_at = StringField(default=lambda: datetime.utcnow().isoformat())
+    updated_at = DateTimeField(default=datetime.utcnow)
 
-
-# GET FOOTER SETTINGS
+# GET footer settings
 @footer_bp.route("/footer-settings", methods=["GET"])
 def get_footer_settings():
     settings = FooterSettings.objects.first()
-
     if not settings:
         return jsonify({
             "facebook": "",
             "instagram": "",
-            "twitter": "",
-            "linkedin": "",
-            "youtube": "",
+            "telegram": "",
+            "youtube": ""
         })
-
     return jsonify({
         "facebook": settings.facebook,
         "instagram": settings.instagram,
-        "twitter": settings.twitter,
-        "linkedin": settings.linkedin,
-        "youtube": settings.youtube,
+        "telegram": settings.telegram,
+        "youtube": settings.youtube
     })
 
-
-# UPDATE FOOTER SETTINGS
+# UPDATE footer settings
 @footer_bp.route("/footer-settings", methods=["PUT"])
 def update_footer_settings():
     data = request.json or {}
-
     settings = FooterSettings.objects.first()
     if not settings:
         settings = FooterSettings()
 
+    # Only assign allowed fields
     settings.facebook = data.get("facebook", "")
     settings.instagram = data.get("instagram", "")
-    settings.twitter = data.get("twitter", "")
-    settings.linkedin = data.get("linkedin", "")
+    settings.telegram = data.get("telegram", "")
     settings.youtube = data.get("youtube", "")
-    settings.updated_at = datetime.utcnow().isoformat()
+    settings.updated_at = datetime.utcnow()
 
     settings.save()
-
     return jsonify({"message": "Footer settings updated successfully!"}), 200
