@@ -47,11 +47,12 @@ from routes.pyq import pyq_bp
 from routes.course import course_bp
 from routes.study_pdfs import study_pdfs_bp
 from routes.testimonial import testimonial_bp
-
+from routes.gallery import gallery_single_bp
 # ---------------------------------------
 #  Register Blueprints
 # ---------------------------------------
 app.register_blueprint(auth_bp, url_prefix="/auth")
+app.register_blueprint(gallery_single_bp, url_prefix="/gallery")
 app.register_blueprint(s3_presign_bp)
 
 app.register_blueprint(latestupdates_bp, url_prefix="/latestupdates")
