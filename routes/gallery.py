@@ -1,21 +1,22 @@
 # routes/gallery_single.py
 from flask import Blueprint, jsonify, request
-from mongoengine import Document, ListField, URLField
+from mongoengine import Document, StringField, ListField, URLField, DateTimeField
 from datetime import datetime
 
 gallery_single_bp = Blueprint("gallery_single", __name__)
 
 class SingleImageGallery(Document):
     meta = {"collection": "single_gallery"}
-    gallery_id = "gallery_images"       # always same ID
-    images = ListField(URLField(), required=True)
-    updated_at = datetime.utcnow()
+    # use a string primary key so we can force a single document with id "gallery_images"
+    id = StringField(primary_key=True, default="gallery_images")
+    images = ListField(URLField(), default=list)            # default empty list (valid)
+    updated_at = DateTimeField(default=datetime.utcnow)
 
     def to_dict(self):
         return {
-            "id": self.gallery_id,
+            "id": str(self.id),
             "images": list(self.images),
-            "updated_at": self.updated_at.isoformat()
+            "updated_at": self.updated_at.isoformat() if self.updated_at else None,
         }
 
 # --- Helpers ---
@@ -23,8 +24,8 @@ def _get_gallery():
     doc = SingleImageGallery.objects.first()
     if doc:
         return doc
-    # create empty doc if missing
-    doc = SingleImageGallery(id=SingleImageGallery.gallery_id, images=[])
+    # create empty doc with the string id (no ObjectId required)
+    doc = SingleImageGallery(id="gallery_images", images=[])
     doc.save()
     return doc
 
@@ -42,7 +43,6 @@ def get_gallery():
 def replace_all():
     data = request.get_json(force=True, silent=True) or {}
     images = data.get("images")
-
     if not isinstance(images, list):
         return jsonify({"error": "images must be a list"}), 400
 
@@ -50,7 +50,6 @@ def replace_all():
     g.images = [str(x) for x in images]
     g.updated_at = datetime.utcnow()
     g.save()
-
     return jsonify(g.to_dict()), 200
 
 # POST add images
@@ -59,16 +58,14 @@ def replace_all():
 def add_images():
     data = request.get_json(force=True, silent=True) or {}
     images = data.get("images")
-
-    if not isinstance(images, list):
-        return jsonify({"error": "images must be a list"}), 400
+    if not isinstance(images, list) or not images:
+        return jsonify({"error": "images must be a non-empty list"}), 400
 
     g = _get_gallery()
     for u in images:
         g.images.append(str(u))
     g.updated_at = datetime.utcnow()
     g.save()
-
     return jsonify(g.to_dict()), 200
 
 # DELETE single image by index
@@ -81,13 +78,9 @@ def delete_image(index):
     removed = g.images.pop(index)
     g.updated_at = datetime.utcnow()
     g.save()
+    return jsonify({"deleted": removed, "gallery": g.to_dict()}), 200
 
-    return jsonify({
-        "deleted": removed,
-        "gallery": g.to_dict()
-    }), 200
-
-# DELETE all images
+# DELETE all images (clear)
 @gallery_single_bp.route("/clear", methods=["POST"])
 def clear_gallery():
     g = _get_gallery()
@@ -95,3 +88,9 @@ def clear_gallery():
     g.updated_at = datetime.utcnow()
     g.save()
     return jsonify(g.to_dict()), 200
+
+# Ensure and return modal id
+@gallery_single_bp.route("/ensure", methods=["POST"])
+def ensure_and_get():
+    _get_gallery()
+    return jsonify({"modal_id": "gallery_images"}), 200
