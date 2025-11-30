@@ -20,6 +20,7 @@ class BookItem(Document):
     book_name = StringField(required=True)
     author = StringField(required=True)
     price = FloatField(required=True, min_value=0.0)
+    description = StringField(required=False)
     created_at = DateTimeField(default=datetime.utcnow)
     updated_at = DateTimeField(default=datetime.utcnow)
 
@@ -30,6 +31,7 @@ class BookItem(Document):
             "book_name": self.book_name,
             "author": self.author,
             "price": self.price,
+            "description": self.description,
             "created_at": self.created_at.isoformat() if self.created_at else None,
             "updated_at": self.updated_at.isoformat() if self.updated_at else None,
         }
@@ -92,6 +94,7 @@ def create_book():
             book_name=str(data["book_name"]),
             author=str(data["author"]),
             price=price_val,
+            description=str(data.get("description", "")) if data.get("description") else None,
             created_at=datetime.utcnow(),
             updated_at=datetime.utcnow(),
         )
@@ -120,6 +123,9 @@ def update_book(item_id):
         updated = True
     if "author" in data:
         item.author = data["author"]
+        updated = True
+    if "description" in data:
+        item.description = data["description"]
         updated = True
     if "price" in data:
         try:
