@@ -21,7 +21,7 @@ ALLOWED_COURSES = [
     "Group B",
     "CTI",
     "Grade 1 Secretary",
-    "PCI",
+    "PSI",
     "AC SAAD",
     "PC",
 ]
